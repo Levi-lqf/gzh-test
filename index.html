@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>墨客草堂 · 公众号智创助手</title>
+    <!-- SortableJS 用于拖拽排序 -->
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f8f5f0;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', serif;
+            padding: 2rem 1rem;
+            color: #2c2a29;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: #ffffffec;
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.08);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid #edeae3;
+        }
+
+        .title {
+            font-size: 2rem;
+            font-weight: 650;
+            background: linear-gradient(135deg, #2b4f2f, #8b5a2b);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            display: inline-block;
+            margin-bottom: 0.5rem;
+        }
+
+        .bind-section {
+            background: #fefaf5;
+            border-radius: 1.5rem;
+            padding: 0.8rem 1.5rem;
+            margin-bottom: 1.8rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #e6dfd7;
+        }
+
+        .status-badge {
+            font-size: 0.85rem;
+            background: #eae3da;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            color: #4a3b2c;
+        }
+
+        .bind-btn {
+            background: none;
+            border: 1px solid #c0a080;
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 0.6rem;
+            font-size: 0.9rem;
+            color: #3c342c;
+        }
+
+        textarea,
+        input[type="text"],
+        input[type="url"] {
+            width: 100%;
+            border: 1px solid #e2dcd4;
+            border-radius: 1.2rem;
+            padding: 0.8rem 1.2rem;
+            font-size: 0.95rem;
+            font-family: inherit;
+            background: white;
+            transition: 0.2s;
+        }
+
+        textarea:focus,
+        input:focus {
+            outline: none;
+            border-color: #b48c5c;
+            box-shadow: 0 0 0 3px rgba(180, 140, 92, 0.2);
+        }
+
+        .style-badge {
+            background: #f0ebe3;
+            border-radius: 1rem;
+            padding: 0.8rem 1rem;
+            margin: 1rem 0;
+            font-size: 0.85rem;
+            color: #5b4c3a;
+        }
+
+        .history-item {
+            background: #fefaf5;
+            border-radius: 1rem;
+            padding: 0.6rem 1rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #e6dfd7;
+        }
+
+        .history-info {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 0.85rem;
+        }
+
+        .history-actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            margin-left: 0.8rem;
+            color: #8b5a2b;
+            font-size: 0.8rem;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .btn-primary {
+            background: #2b4f2f;
+            color: white;
+            border: none;
+            padding: 0.7rem 1.8rem;
+            border-radius: 3rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: #1e3a22;
+        }
+
+        .btn-secondary {
+            background: white;
+            border: 1px solid #cbc1b6;
+            padding: 0.6rem 1.4rem;
+            border-radius: 3rem;
+            cursor: pointer;
+        }
+
+        .article-preview {
+            background: white;
+            border-radius: 2rem;
+            border: 1px solid #edeae3;
+            overflow: hidden;
+            margin-top: 1.5rem;
+        }
+
+        .preview-header {
+            padding: 1rem 1.8rem;
+            background: #fefaf5;
+            border-bottom: 1px solid #f0eae3;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .article-content {
+            padding: 1.8rem;
+        }
+
+        .article-title {
+            font-size: 1.7rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            outline: none;
+            border: 1px dashed transparent;
+            transition: 0.1s;
+            padding: 0.2rem;
+        }
+
+        .article-title:focus {
+            border-color: #c0a080;
+            background: #fefaf5;
+        }
+
+        .article-body {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #3c362e;
+            white-space: pre-wrap;
+            outline: none;
+            border: 1px dashed transparent;
+            transition: 0.1s;
+            padding: 0.2rem;
+            min-height: 150px;
+        }
+
+        .article-body:focus {
+            border-color: #c0a080;
+            background: #fefaf5;
+        }
+
+        .image-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .image-item {
+            position: relative;
+            width: 100px;
+            border-radius: 0.8rem;
+            overflow: hidden;
+            border: 1px solid #e2dcd4;
+            background: #fefaf5;
+            cursor: grab;
+        }
+
+        .image-item:active {
+            cursor: grabbing;
+        }
+
+        .image-item img {
+            width: 100%;
+            height: 80px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .image-item .delete-img {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border-radius: 20px;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            text-align: center;
+            line-height: 18px;
+            cursor: pointer;
+        }
+
+        .image-item .sort-handle {
+            text-align: center;
+            font-size: 12px;
+            background: #eae3da;
+            padding: 2px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2c2a29;
+            color: #fef2e6;
+            padding: 0.6rem 1.5rem;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            z-index: 1100;
+        }
+
+        .modal-mask {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+
+        .modal-mask.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .modal-container {
+            background: white;
+            max-width: 460px;
+            width: 90%;
+            border-radius: 2rem;
+            padding: 1.8rem;
+        }
+
+        hr {
+            margin: 1rem 0;
+            border-color: #ece3db;
+        }
+
+        .ai-note {
+            background: #f0f2f5;
+            border-radius: 1rem;
+            padding: 0.8rem;
+            margin-top: 1rem;
+            font-size: 0.75rem;
+            color: #5b6e8c;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <div class="title">墨客草堂</div>
+        <div class="bind-section">
+            <span class="status-badge" id="bindStatusDisplay">📄 未绑定公众号</span>
+            <button class="bind-btn" id="openBindModalBtn">🔗 绑定公众号</button>
+        </div>
+
+        <!-- 学习过往文章 -->
+        <div class="form-group">
+            <label>📚 学习你的过往文章（上传一次，AI自动记录并学习风格）</label>
+            <textarea id="pastArticleInput" rows="3" placeholder="粘贴你过往文章的全文或链接..."></textarea>
+            <div class="btn-group" style="margin-top: 0.5rem;">
+                <button id="uploadAndLearnBtn" class="btn-primary" style="background:#8b5a2b;">📖 上传并学习风格</button>
+                <span style="font-size:0.75rem; color:#8a7a6a; align-self:center;">或链接：<input type="url" id="articleUrlInput" placeholder="https://..." style="width: 200px; display: inline-block;"></span>
+            </div>
+            <div id="currentStyleDisplay" class="style-badge" style="display: none;">
+                <strong>✍️ 当前学习的风格：</strong><br><span id="styleDesc"></span>
+            </div>
+            <div id="historyContainer" style="margin-top: 1rem;">
+                <div style="font-size:0.8rem; font-weight:500;">📜 历史上传记录</div>
+                <div id="historyList"></div>
+            </div>
+        </div>
+
+        <hr>
+
+        <!-- 新文章创作区 -->
+        <div class="form-group">
+            <label>📝 新文章标题</label>
+            <input type="text" id="newTitleInput" placeholder="例如：慢煮光阴，静待花开">
+        </div>
+        <div class="form-group">
+            <label>✍️ 新文章正文（可以是灵感草稿）</label>
+            <textarea id="newBodyInput" rows="4" placeholder="写下你的核心观点、故事或开篇……"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>🖼️ 多张配图（支持拖拽排序）</label>
+            <div class="btn-group">
+                <button id="uploadImagesBtn" class="btn-secondary">📤 选择多张图片</button>
+                <input type="file" id="multiImageInput" multiple accept="image/jpeg,image/png" style="display: none;">
+            </div>
+            <div id="imageListContainer" class="image-list"></div>
+            <div style="font-size:0.7rem; color:#8a7a6a;">拖拽图片可调整顺序，推送时将按此顺序插入正文末尾</div>
+        </div>
+
+        <div class="btn-group">
+            <button id="generateBtn" class="btn-primary">✨ 生成文章</button>
+            <button id="clearBtn" class="btn-secondary">🗑️ 清空</button>
+        </div>
+    </div>
+
+    <!-- 文章预览卡片，推送按钮放在这里 -->
+    <div class="article-preview">
+        <div class="preview-header">📜 文章预览（可直接编辑）</div>
+        <div class="article-content">
+            <div id="previewTitle" class="article-title" contenteditable="true">等待创作</div>
+            <div id="previewBody" class="article-body" contenteditable="true">填写标题与正文，上传过往文章学习风格，添加配图，点击生成预览，确认后推送。</div>
+        </div>
+        <div class="btn-group" style="justify-content: flex-end; padding: 0 1.8rem 1.8rem 1.8rem;">
+            <button id="pushBtn" class="btn-primary" style="background:#8b5a2b;">📮 推送到草稿箱</button>
+        </div>
+    </div>
+
+    <div class="ai-note">
+        🤖 <strong>AI 引擎</strong>：已接入豆包大模型（火山引擎），文章生成更智能。你只需绑定公众号，AI 将根据你的标题和想法自动撰写完整文章。
+    </div>
+    <footer style="text-align:center; font-size:0.7rem; margin-top:1.5rem;">⚡ 已对接微信草稿箱真实推送，需绑定公众号并配置云函数环境变量</footer>
+</div>
+
+<!-- 绑定弹窗 -->
+<div id="bindModal" class="modal-mask">
+    <div class="modal-container">
+        <h3>🔐 绑定公众号</h3>
+        <p style="font-size:0.8rem;">（凭证将加密存储，仅你本人可用）</p>
+        <input type="text" id="fakeAppId" placeholder="AppID" style="width:100%; margin:0.5rem 0;">
+        <input type="password" id="fakeAppSecret" placeholder="AppSecret" style="width:100%;">
+        <div class="btn-group" style="justify-content: flex-end; margin-top:1rem;">
+            <button id="cancelBindBtn" class="btn-secondary">取消</button>
+            <button id="confirmBindBtn" class="btn-primary">保存</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- API 基础地址（相对路径，Vercel 会自动代理） ----------
+    const API_BASE = '/api';
+
+    // ---------- 全局变量 ----------
+    let isBound = false;
+    let boundAppId = '';
+    let imageDataList = [];      // { id, dataURL }
+    let historyRecords = [];
+    let currentActiveStyle = null;
+
+    const STORAGE_KEY = 'moge_style_history';
+    const CURRENT_STYLE_KEY = 'moge_current_style';
+
+    // 辅助函数：显示 toast 消息
+    function showToast(msg) {
+        let t = document.querySelector('.toast');
+        if (t) t.remove();
+        t = document.createElement('div');
+        t.className = 'toast';
+        t.innerText = msg;
+        document.body.appendChild(t);
+        setTimeout(() => t.remove(), 2500);
+    }
+
+    // 模拟解析风格（前端模拟，实际可改为后端调用）
+    function parseWritingStyle(content) {
+        return new Promise((resolve) => {
+            setTimeout(() => {
+                if (!content || !content.trim()) { resolve(null); return; }
+                let style = '';
+                if (content.includes('生活') || content.includes('慢') || content.includes('光阴')) style = '温润治愈 · 擅长生活感悟，语调舒缓，善用比喻和留白。';
+                else if (content.includes('科技') || content.includes('AI') || content.includes('数据')) style = '理性专业 · 逻辑清晰，术语精准，行文简洁有力。';
+                else if (content.includes('成长') || content.includes('努力') || content.includes('梦想')) style = '励志温暖 · 富有感染力，多用短句和排比，鼓舞人心。';
+                else style = '清雅文艺 · 用词考究，意境悠远，喜欢引用古典或哲思。';
+                resolve(style);
+            }, 500);
+        });
+    }
+
+    // ---------- 历史记录管理（localStorage） ----------
+    function loadFromLocal() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) { try { historyRecords = JSON.parse(stored); } catch(e) {} }
+        const cur = localStorage.getItem(CURRENT_STYLE_KEY);
+        if (cur) currentActiveStyle = cur;
+    }
+    function saveToLocal() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(historyRecords));
+        if (currentActiveStyle) localStorage.setItem(CURRENT_STYLE_KEY, currentActiveStyle);
+        else localStorage.removeItem(CURRENT_STYLE_KEY);
+    }
+    async function addHistoryRecord(content, link) {
+        let full = content;
+        if (link && !full) full = `[链接] ${link}`;
+        if (!full || !full.trim()) return null;
+        let preview = full.length > 50 ? full.substring(0,50)+'...' : full;
+        const style = await parseWritingStyle(full);
+        if (!style) return null;
+        const newRec = { id: Date.now(), preview, fullContent: full, style, timestamp: new Date().toLocaleString() };
+        const idx = historyRecords.findIndex(r => r.fullContent === full);
+        if (idx !== -1) historyRecords[idx] = newRec;
+        else historyRecords.unshift(newRec);
+        if (historyRecords.length > 10) historyRecords.pop();
+        saveToLocal();
+        currentActiveStyle = style;
+        saveToLocal();
+        renderHistoryList();
+        updateCurrentStyleDisplay();
+        return style;
+    }
+    function deleteHistoryRecord(id) {
+        historyRecords = historyRecords.filter(r => r.id != id);
+        saveToLocal();
+        currentActiveStyle = historyRecords[0]?.style || null;
+        saveToLocal();
+        renderHistoryList();
+        updateCurrentStyleDisplay();
+    }
+    function setActiveStyle(style) {
+        currentActiveStyle = style;
+        saveToLocal();
+        updateCurrentStyleDisplay();
+        showToast(`已切换风格：${style.substring(0,30)}`);
+    }
+    function renderHistoryList() {
+        const container = document.getElementById('historyList');
+        if (!container) return;
+        if (!historyRecords.length) { container.innerHTML = '<div style="color:#aaa;">暂无历史记录</div>'; return; }
+        container.innerHTML = historyRecords.map(rec => `
+            <div class="history-item">
+                <div class="history-info" title="${rec.fullContent.replace(/"/g, '&quot;')}">
+                    <strong>${rec.preview}</strong><br><span style="font-size:0.7rem;">${rec.timestamp}</span>
+                </div>
+                <div class="history-actions">
+                    <button class="use-style-btn" data-style="${rec.style.replace(/"/g, '&quot;')}">📌 使用此风格</button>
+                    <button class="delete-history-btn" data-id="${rec.id}">🗑️</button>
+                </div>
+            </div>
+        `).join('');
+        document.querySelectorAll('.use-style-btn').forEach(btn => btn.addEventListener('click', (e) => setActiveStyle(btn.getAttribute('data-style'))));
+        document.querySelectorAll('.delete-history-btn').forEach(btn => btn.addEventListener('click', (e) => deleteHistoryRecord(parseInt(btn.getAttribute('data-id')))));
+    }
+    function updateCurrentStyleDisplay() {
+        const div = document.getElementById('currentStyleDisplay');
+        const span = document.getElementById('styleDesc');
+        if (currentActiveStyle) { span.innerText = currentActiveStyle; div.style.display = 'block'; }
+        else div.style.display = 'none';
+    }
+
+    // ---------- 多图管理 ----------
+    function renderImageList() {
+        const container = document.getElementById('imageListContainer');
+        if (!container) return;
+        if (!imageDataList.length) { container.innerHTML = '<div style="color:#aaa; padding:1rem;">暂无图片</div>'; return; }
+        container.innerHTML = '';
+        imageDataList.forEach(img => {
+            const div = document.createElement('div');
+            div.className = 'image-item';
+            div.setAttribute('data-id', img.id);
+            div.innerHTML = `<img src="${img.dataURL}"><div class="delete-img" data-id="${img.id}">✕</div><div class="sort-handle">⋮⋮ 拖拽排序</div>`;
+            container.appendChild(div);
+        });
+        document.querySelectorAll('.delete-img').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseInt(btn.getAttribute('data-id'));
+                imageDataList = imageDataList.filter(i => i.id !== id);
+                renderImageList();
+                showToast('已删除');
+            });
+        });
+        new Sortable(container, {
+            animation: 150, handle: '.sort-handle',
+            onEnd: () => {
+                const newOrder = [];
+                document.querySelectorAll('.image-item').forEach(el => {
+                    const id = parseInt(el.getAttribute('data-id'));
+                    const found = imageDataList.find(i => i.id === id);
+                    if (found) newOrder.push(found);
+                });
+                if (newOrder.length === imageDataList.length) imageDataList = newOrder;
+                showToast('顺序已更新');
+            }
+        });
+    }
+
+    function addImages(files) {
+        for (let file of files) {
+            if (!file.type.startsWith('image/')) continue;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                imageDataList.push({ id: Date.now() + Math.random(), dataURL: ev.target.result });
+                renderImageList();
+            };
+            reader.readAsDataURL(file);
+        }
+        showToast(`已添加 ${files.length} 张图片`);
+    }
+
+    // ---------- 与后端 API 交互 ----------
+    // 获取绑定状态
+    async function checkBindStatus() {
+        try {
+            const response = await fetch(`${API_BASE}/bindMP`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'getInfo' })
+            });
+            const data = await response.json();
+            if (data.code === 0 && data.data?.hasBind) {
+                isBound = true;
+                boundAppId = data.data.appId;
+            } else {
+                isBound = false;
+            }
+        } catch (e) {
+            console.error(e);
+            isBound = false;
+        }
+        updateBindUI();
+    }
+
+    // 绑定公众号
+    async function bindMP(appId, appSecret) {
+        try {
+            const response = await fetch(`${API_BASE}/bindMP`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'bind', appId, appSecret })
+            });
+            const data = await response.json();
+            if (data.code === 0) {
+                isBound = true;
+                boundAppId = appId;
+                updateBindUI();
+                showToast("绑定成功");
+                return true;
+            } else {
+                showToast("绑定失败：" + data.msg);
+                return false;
+            }
+        } catch (err) {
+            showToast("请求失败");
+            return false;
+        }
+    }
+
+    function updateBindUI() {
+        const span = document.getElementById('bindStatusDisplay');
+        span.innerHTML = isBound ? `✅ 已绑定：${boundAppId.substring(0,10)}...` : "📄 未绑定公众号";
+    }
+
+    // 推送草稿箱（调用豆包 AI）
+    async function pushToDraft() {
+        if (!isBound) { showToast("请先绑定公众号"); return; }
+        const title = document.getElementById('previewTitle').innerText;
+        let content = document.getElementById('previewBody').innerHTML;
+        content = content.replace(/<br\s*\/?>/gi, '\n');
+        if (!title || title === "等待创作") { showToast("请先点击「生成文章」"); return; }
+        const pushBtn = document.getElementById('pushBtn');
+        pushBtn.innerText = "推送中...";
+        try {
+            const response = await fetch(`${API_BASE}/pushDraft`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    title: title,
+                    content: content,
+                    images: imageDataList.map(img => img.dataURL),
+                    style: currentActiveStyle || ''
+                })
+            });
+            const result = await response.json();
+            if (result.code === 0) {
+                showToast(`✅ 推送成功！已存入公众号草稿箱`);
+            } else {
+                showToast(`❌ 推送失败：${result.msg}`);
+            }
+        } catch (err) {
+            showToast("网络错误：" + err.message);
+        } finally {
+            pushBtn.innerText = "📮 推送到草稿箱";
+        }
+    }
+
+    // ---------- 前端预览生成（不调用 AI，仅本地模拟，实际推送时后端会调用豆包） ----------
+    function simulateGenerate() {
+        let title = document.getElementById('newTitleInput').value.trim();
+        let body = document.getElementById('newBodyInput').value.trim();
+        if (!title && !body) { showToast("请填写标题或正文"); return; }
+        let finalTitle = title || "无题·墨客随笔";
+        let finalBody = body || "（用户未输入正文）\n\n";
+        if (currentActiveStyle) {
+            if (currentActiveStyle.includes("温润")) finalTitle += " · 慢时光";
+            else if (currentActiveStyle.includes("理性")) finalBody += "\n\n数据驱动决策，逻辑构建认知。";
+            else if (currentActiveStyle.includes("励志")) finalBody += "\n\n每一步都算数，梦想值得浇灌。";
+            else finalBody += "\n\n笔尖生花，墨染流年。";
+            finalBody += `\n\n【风格参考】${currentActiveStyle}`;
+        } else {
+            finalBody += "\n\n愿你笔下的文字，既有风骨，也有回响。";
+        }
+        document.getElementById('previewTitle').innerText = finalTitle;
+        document.getElementById('previewBody').innerHTML = finalBody.replace(/\n/g, '<br>');
+        showToast("文章预览已生成，点击「推送到草稿箱」将调用豆包AI生成并发布");
+    }
+
+    // 清空所有输入（保留历史风格）
+    function clearAll() {
+        document.getElementById('newTitleInput').value = '';
+        document.getElementById('newBodyInput').value = '';
+        document.getElementById('pastArticleInput').value = '';
+        document.getElementById('articleUrlInput').value = '';
+        imageDataList = [];
+        renderImageList();
+        document.getElementById('previewTitle').innerText = "等待创作";
+        document.getElementById('previewBody').innerHTML = "填写标题与正文，上传过往文章学习风格，添加配图，点击生成预览，确认后推送。";
+        showToast("已清空");
+    }
+
+    // ---------- 事件绑定 ----------
+    document.getElementById('generateBtn').addEventListener('click', simulateGenerate);
+    document.getElementById('pushBtn').addEventListener('click', pushToDraft);
+    document.getElementById('clearBtn').addEventListener('click', clearAll);
+    document.getElementById('uploadImagesBtn').addEventListener('click', () => document.getElementById('multiImageInput').click());
+    document.getElementById('multiImageInput').addEventListener('change', (e) => { if(e.target.files.length) addImages(Array.from(e.target.files)); e.target.value = ''; });
+    document.getElementById('uploadAndLearnBtn').addEventListener('click', async () => {
+        let content = document.getElementById('pastArticleInput').value.trim();
+        const url = document.getElementById('articleUrlInput').value.trim();
+        if (!content && !url) { showToast("请粘贴内容或链接"); return; }
+        const btn = document.getElementById('uploadAndLearnBtn');
+        btn.innerText = "解析中...";
+        const style = await addHistoryRecord(content, url);
+        btn.innerText = "📖 上传并学习风格";
+        if (style) { showToast(`风格学习成功`); document.getElementById('pastArticleInput').value = ''; document.getElementById('articleUrlInput').value = ''; }
+        else showToast("解析失败");
+    });
+
+    // 绑定弹窗
+    const modal = document.getElementById('bindModal');
+    document.getElementById('openBindModalBtn').addEventListener('click', () => { modal.classList.add('active'); });
+    document.getElementById('cancelBindBtn').addEventListener('click', () => modal.classList.remove('active'));
+    document.getElementById('confirmBindBtn').addEventListener('click', async () => {
+        const appId = document.getElementById('fakeAppId').value.trim();
+        const secret = document.getElementById('fakeAppSecret').value.trim();
+        if (!appId || !secret) { showToast("请填写完整"); return; }
+        const ok = await bindMP(appId, secret);
+        if (ok) modal.classList.remove('active');
+        document.getElementById('fakeAppId').value = '';
+        document.getElementById('fakeAppSecret').value = '';
+    });
+
+    // 初始化
+    loadFromLocal();
+    renderHistoryList();
+    updateCurrentStyleDisplay();
+    renderImageList();
+    checkBindStatus();
+</script>
+</body>
+</html>
